@@ -2,10 +2,6 @@ import re
 
 TOKEN_RE = re.compile(r"\s*(\d+(?:\.\d+)?|[+\-*/])")
 
-class CalcError(Exception):
-    '''Понятные ошибки калькулятора.'''
-    pass
-
 Token = tuple[str, float | None]  # ("NUM", 12.5) или ("+", None) и т.д.
 
 def tokenize(src: str) -> list:
@@ -15,32 +11,33 @@ def tokenize(src: str) -> list:
     Для оператора кладём (символ, None).
     В конец добавляем ("EOF", None).
     '''
-    
+
     if not src or not src.strip():
         raise CalcError("Пустой ввод")
-    
-    return 0
-    
-    
-# def tokenize(text):
-#     TOKEN_RE_EXT = re.compile(r"""
-#         \s* # пропускаем пробелы перед каждым токеном
-#         (
-#             [+-]?\d+(?:\.\d+)?  # число: целое или с точкой, например 12 или 3.14
-#             | \*\*   # ** (обязательно раньше *)
-#             | //     
-#             | [%()+\-*/]   # один из операторов: + - * /
-#         )
-#     """, re.VERBOSE)
-    
-#     tokens = [m.group(1) for m in TOKEN_RE_EXT.finditer(text)]
-#     print(tokens)
-    
-#     # for m in TOKEN_RE_EXT.finditer(text):
-#     #     print(m.group(1), "at", (m.start(), m.end()))
-    
-#     # for index, op_match in enumerate(TOKEN_RE.finditer(text)):
-#     #     print("# match is {0}, match is {1}".format(index, op_match))
-#     #     for group in op_match.groups():
-#     #         print("Finded group: ", group)
-#     return 0
+
+    pos = 0
+    out: list[Token] = []
+
+    while pos < len(src):
+        m = TOKEN_RE.match(src, pos)
+        if not m:
+            # Покажем "хвост" строки, на котором застряли — это удобно при отладке.
+            raise CalcError(f"Некорректный ввод около: '{src[pos:]}'")
+
+        t = m.group(1)
+        pos = m.end()
+
+        # Если токен начинается с цифры - это число => сразу превращаем в float
+        if t[0].isdigit():
+            out.append(("NUM", float(t)))
+        else:
+            out.append((t, None))
+
+
+    out.append(("EOF", None))
+    return out
+
+
+class CalcError(Exception):
+    '''Понятные ошибки калькулятора.'''
+    pass
