@@ -1,58 +1,130 @@
-# from src.calc_error import CalcError # ???????
+from src.calc_error import CalcError
 
-# Token = tuple[str, float | None]  # ("NUM", 12.5) или ("+", None) и т.д.
+Token = tuple[str, float | None]  # ("NUM", 12.5) или ("+", None) и т.д.
 
-# def parse_factor(tokens: list[Token], i: int) -> tuple[float, int]:
-#     '''
-#     factor := ['+'|'-'] NUM
-#     Разрешаем унарный знак, затем ожидаем число ("NUM", float_value).
-#     '''
-#     sign = 1.0
-#     if tokens[i][0] in ('+', '-'):
-#         sign = 1.0 if tokens[i][0] == '+' else -1.0
-#         i += 1
+def parse_primary(tokens: list[Token], i: int) -> tuple[float, int]:
+    '''
+    primary := NUM | (expr)
+    Парсим число либо скобочное выражение (рекурсия)
+    '''
 
-#     if tokens[i][0] != "NUM":
-#         raise CalcError("Ожидалось число")
-
-#     value: float = tokens[i][1]  # tokens[i] == ("NUM", float_value)
-#     # value = float(tokens[i][1])  #
-#     return sign * value, i + 1
-
-
-# def parse_term(tokens: list[Token], i: int) -> tuple[float, int]:
-#     '''
-#     term := factor (('*'|'/') factor)*
-#     Выполняем умножения/деления по мере чтения (лево-ассоциативно).
-#     '''
-#     v, i = parse_factor(tokens, i)
-
-#     while tokens[i][0] in ('*', '/'):
-#         op = tokens[i][0]
-#         i += 1
-#         rhs, i = parse_factor(tokens, i)
-
-#         if op == '/':
-#             if rhs == 0:
-#                 raise CalcError("Деление на ноль")
-#             v = v / rhs
-#         else:
-#             v = v * rhs
-
-#     return v, i
+    if tokens[i][0] == "NUM":
+        value = tokens[i][1] # Спросить у Самира, что делать с этим бредом от mypy
+        if value is not None:
+            value = float(value)
+            return value, i+1
+        else:
+            return 0, 0
+    elif tokens[i][0] in ('(', ')'):
+        v, i = parse_expr(tokens, i+1)
+        return v, i+1
+    else:
+        raise CalcError("Ожидалось число либо скобочное выражение")
 
 
-# def parse_expr(tokens: list[Token], i: int) -> tuple[float, int]:
-#     '''
-#     expr := term (('+'|'-') term)*
-#     Складываем/вычитаем термы по мере чтения.
-#     '''
-#     v, i = parse_term(tokens, i)
+def parse_unary(tokens: list[Token], i: int) -> tuple[float, int]:
+    '''
+    unary := (+|-) unary | primary
+    Парсим число со знаком либо число без знака (primary)
+    '''
 
-#     while tokens[i][0] in ('+', '-'):
-#         op = tokens[i][0]
-#         i += 1
-#         rhs, i = parse_term(tokens, i)
-#         v = v + rhs if op == '+' else v - rhs
+    sign = 1.0
+    if tokens[i][0] in ('+', '-'):
+        op = tokens[i][0]
+        sign = 1.0 if op == '+' else -1.0
+        i += 1
+    v, i = parse_primary(tokens, i)
 
-#     return v, i
+    return sign * v, i
+
+def parse_pow(tokens: list[Token], i: int) -> tuple[float, int]:
+    '''
+    pow := unary(** pow)?
+    Парсим unary, затем выполняем возведение в степень (право-ассоциативно)
+    '''
+
+    v, i = parse_unary(tokens, i)
+
+    powers = []
+    while tokens[i][0] == '**':
+        i += 1
+        rhs, i = parse_unary(tokens, i)
+
+        powers.append(rhs)
+
+    if len(powers) > 0:
+        power = powers[0]
+        for p in powers[1:]:
+            power **= p
+
+        if v < 0 and int(power) != power:
+            raise CalcError("Нет решений в действительных числах")
+
+        v **= power
+    return v, i
+
+def parse_mul(tokens: list[Token], i: int) -> tuple[float, int]:
+    '''
+    mul := pow ((*|/|//|%) pow)*
+    Умножаем / делим / делим целочисленно / вычисляем остаток pow по мере чтения
+    '''
+
+    v, i = parse_pow(tokens, i)
+
+    while tokens[i][0] in ('*', '/', '//', '%'):
+        op = tokens[i][0]
+        i += 1
+        rhs, i = parse_pow(tokens, i)
+
+
+        # Обрабатываем возможные ошибки
+        if op in ('/', '//', '%'):
+            if rhs == 0:
+                  raise CalcError("Деление на ноль")
+
+            if op in ('//', '%'):
+                if v != int(v) or rhs != int(rhs):
+                    raise CalcError("Использование операторов '//' или '%' допустимо только для целых")
+
+        # Считаем результат операции
+        match(op):
+            case '*':
+                v *= rhs
+            case '/':
+                v /= rhs
+            case '//':
+                v //= rhs
+            case '%':
+                v %= rhs
+
+    return v, i
+
+
+
+def parse_add(tokens: list[Token], i: int) -> tuple[float, int]:
+    '''
+    add := mul ((+|-) mul)*
+    Складываем/вычитаем mul по мере чтения
+    '''
+
+    v, i = parse_mul(tokens, i)
+
+    while tokens[i][0] in ('+', '-'):
+        op = tokens[i][0]
+        i += 1
+        rhs, i = parse_mul(tokens, i)
+        v = v + rhs if op == '+' else v - rhs
+
+    return v, i
+
+
+
+def parse_expr(tokens: list[Token], i: int) -> tuple[float, int]:
+    '''
+    expr := add
+    Возвращает результат парсинга add
+    '''
+
+    v, i = parse_add(tokens, i)
+
+    return v, i

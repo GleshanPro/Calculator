@@ -1,24 +1,39 @@
-# from src.tokenizer import tokenize
-# from src.parser import parse_expr
+from src.calculate import calculate
+from src.calc_error import CalcError
 
-# def main() -> None:
-#     """
-#     Обязательнная составляющая программ, которые сдаются. Является точкой входа в приложение
-#     :return: Данная функция ничего не возвращает
-#     """
+# python -m src.main
 
-#     while True:
-#         try:
-#             expression = input("Введите выражение (или 'quit' для выхода): ")
-#             if expression.lower() == 'quit':
-#                 break
+def main() -> None:
+    """
+    Точка входа.
+    Осуществляет ввод выражения, выводит результат или ошибку.
+    :return: Данная функция ничего не возвращает
+    """
 
-#             tokens = tokenize(expression)
-#             parse_result = parse_expr(tokens, 0)
-#             print(f"Результат: {parse_result}")
-#         except Exception as e:
-#             print(f"Ошибка: {e}")
+    while True:
+        try:
+            expression = input("Введите выражение (или 'quit' для выхода): ")
+            if expression.lower() == 'quit':
+                break
+
+            result = calculate(expression)
+            print(f"Результат: {result}")
+        except OverflowError:
+            print("Ошибка: Результат не поместился в памяти")
+        except CalcError as e:
+            print(f"Ошибка: {e}")
+        except IndexError:
+            print("Ошибка: Вы не закрыли скобочное выражение")
+        except Exception as e:
+            print(f"Ошибка: {e}")
+
+        # +-+-+-+-7
+        # +-2
 
 
-# if __name__ == "__main__":
-#     main()
+        # Вывести ошибки куда-то?
+
+        # PYPATH
+
+if __name__ == "__main__":
+    main()
