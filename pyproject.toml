@@ -1,5 +1,5 @@
 [project]
-name = "Калькулятор М1"
+name = "Calculator-М1"
 version = "0.1.0"
 description = "Консольный калькулятор, выполненный с помощью рекурсивного спуска"
 requires-python = ">=3.12"

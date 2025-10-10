@@ -1,5 +1,5 @@
-from src.calculate import calculate
-from src.calc_error import CalcError
+from calculate import calculate
+from calc_error import CalcError
 
 # python -m src.main
 
@@ -17,7 +17,7 @@ def main() -> None:
                 break
 
             result = calculate(expression)
-            print(f"Результат: {result}")
+            print(result)
         except OverflowError:
             print("Ошибка: Результат не поместился в памяти")
         except CalcError as e:
@@ -26,10 +26,6 @@ def main() -> None:
             print("Ошибка: Вы не закрыли скобочное выражение")
         except Exception as e:
             print(f"Ошибка: {e}")
-
-        # +-+-+-+-7
-        # +-2
-
 
         # Вывести ошибки куда-то?
 

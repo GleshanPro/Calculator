@@ -1,5 +1,5 @@
 import re
-from src.calc_error import CalcError
+from calc_error import CalcError
 
 
 TOKEN_RE = re.compile(r"\s*(\d+(?:\.\d+)?|\*\*|//|[%()+\-*/])")
@@ -36,8 +36,6 @@ def tokenize(src: str) -> list:
             out.append((t, None))
             checkSignRow(out, src, pos)
 
-
-
     out.append(("EOF", None))
     return out
 
@@ -47,11 +45,7 @@ def checkSignRow(out, src, pos):
     Проверяет, сколько знаков подряд использовано, и в случае нарушения выводит ошибку
     '''
     tokens1 = [('*', None), ('**', None), ('/', None), ('//', None), ('%', None)] # Могут использоваться лишь 1 раз подряд
-    minusToken = ('-', None)
-
-    if len(out) > 2 and out[-1] == minusToken:
-        if out[-1] == out[-2] == out[-3]:
-            raise CalcError(f"Недопустимо использовать более 2 знаков '-' подряд: '{src[pos:]}'")
-    elif len(out) > 1 and out[-1] in tokens1:
+    
+    if len(out) > 1 and out[-1] in tokens1:
         if out[-1] == out[-2]:
             raise CalcError(f"Недопустимо использовать знаки '*', '**', '/', '//', '%' подряд: '{src[pos:]}'")

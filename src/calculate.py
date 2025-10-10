@@ -1,5 +1,5 @@
-from src.tokenizer import tokenize
-from src.parser import parse_expr
+from tokenizer import tokenize
+from parser import parse_expr
 
 def calculate(src: str) -> float:
     '''

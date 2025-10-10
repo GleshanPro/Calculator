@@ -1,4 +1,4 @@
-from src.calc_error import CalcError
+from calc_error import CalcError
 
 Token = tuple[str, float | None]  # ("NUM", 12.5) или ("+", None) и т.д.
 
@@ -25,13 +25,16 @@ def parse_primary(tokens: list[Token], i: int) -> tuple[float, int]:
 def parse_unary(tokens: list[Token], i: int) -> tuple[float, int]:
     '''
     unary := (+|-) unary | primary
+    По факту:
+    unary := (+|-)* primary
     Парсим число со знаком либо число без знака (primary)
     '''
 
     sign = 1.0
-    if tokens[i][0] in ('+', '-'):
+    while tokens[i][0] in ('+', '-'):
         op = tokens[i][0]
-        sign = 1.0 if op == '+' else -1.0
+        if op == '-':
+            sign *= -1.0
         i += 1
     v, i = parse_primary(tokens, i)
 
@@ -57,7 +60,7 @@ def parse_pow(tokens: list[Token], i: int) -> tuple[float, int]:
         for p in powers[1:]:
             power **= p
 
-        if v < 0 and int(power) != power:
+        if power is complex or v ** power is complex:
             raise CalcError("Нет решений в действительных числах")
 
         v **= power
@@ -75,7 +78,6 @@ def parse_mul(tokens: list[Token], i: int) -> tuple[float, int]:
         op = tokens[i][0]
         i += 1
         rhs, i = parse_pow(tokens, i)
-
 
         # Обрабатываем возможные ошибки
         if op in ('/', '//', '%'):
