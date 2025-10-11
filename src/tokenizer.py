@@ -8,7 +8,7 @@ Token = tuple[str, float | None]  # ("NUM", 12.5) или ("+", None) и т.д.
 
 def tokenize(src: str) -> list:
     '''
-    Разбить строку на токены: числа и операторы.
+    Разбить строку на токены: числа и опера2торы.
     Для числа кладём ("NUM", float_value).
     Для оператора кладём (символ оператора, None).
     В конец добавляем ("EOF", None).
@@ -22,7 +22,10 @@ def tokenize(src: str) -> list:
 
     while pos < len(src):
         m = TOKEN_RE.match(src, pos)
-        if not m:
+        if src[pos] == ' ':
+            pos += 1
+            continue
+        elif not m:
             # Покажем "хвост" строки, на котором застряли — это удобно при отладке.
             raise CalcError(f"Некорректный ввод около: '{src[pos:]}'")
 
@@ -44,8 +47,8 @@ def checkSignRow(out, src, pos):
     '''
     Проверяет, сколько знаков подряд использовано, и в случае нарушения выводит ошибку
     '''
-    tokens1 = [('*', None), ('**', None), ('/', None), ('//', None), ('%', None)] # Могут использоваться лишь 1 раз подряд
+    tokens = [('*', None), ('**', None), ('/', None), ('//', None), ('%', None)] # Могут использоваться лишь 1 раз подряд
 
-    if len(out) > 1 and out[-1] in tokens1:
-        if out[-1] == out[-2]:
+    if len(out) > 1 and out[-1] in tokens:
+        if out[-2] in tokens:
             raise CalcError(f"Недопустимо использовать знаки '*', '**', '/', '//', '%' подряд: '{src[pos:]}'")

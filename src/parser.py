@@ -9,7 +9,7 @@ def parse_primary(tokens: list[Token], i: int) -> tuple[float, int]:
     '''
 
     if tokens[i][0] == "NUM":
-        value = tokens[i][1] # Спросить у Самира, что делать с этим бредом от mypy
+        value = tokens[i][1]
         if value is not None:
             value = float(value)
             return value, i+1
@@ -62,10 +62,14 @@ def parse_pow(tokens: list[Token], i: int) -> tuple[float, int]:
         for p in powers[1:]:
             power **= p
 
-        if power is complex or v ** power is complex:
+        if isinstance(power, complex) or (v < 0 and power != int(power)):
             raise CalcError("Нет решений в действительных числах")
 
+        if v == 0 and power < 0:
+            raise CalcError("Ноль не может быть возвёден в отрицательную степень")
+
         v **= power
+
     return v, i
 
 def parse_mul(tokens: list[Token], i: int) -> tuple[float, int]:

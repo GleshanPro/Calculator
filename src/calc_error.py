@@ -1,3 +1,3 @@
-class CalcError(Exception): # ???????
+class CalcError(Exception):
     '''Понятные ошибки калькулятора.'''
     pass

@@ -5,7 +5,6 @@ def calculate(src: str) -> float:
     '''
     Объединяет tokenize и parse
     '''
-
     tokens = tokenize(src)
     parse_result = parse_expr(tokens, 0)
     value = parse_result[0]
