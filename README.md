@@ -26,7 +26,7 @@
 ## Установка
 
 1. Клонирование репозитория
-   `git@github.com:GleshanPro/Calculator.git`
+   `git clone git@github.com:GleshanPro/Calculator.git`
 2. Переход в директорию Calculator
    `cd calculator`
 3. Создание виртуального окружения
