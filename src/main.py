@@ -1,5 +1,5 @@
-from calculate import calculate
-from calc_error import CalcError
+from src.calculate import calculate
+from src.calc_error import CalcError
 
 # python -m src.main
 

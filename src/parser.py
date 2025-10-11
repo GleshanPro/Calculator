@@ -1,4 +1,4 @@
-from calc_error import CalcError
+from src.calc_error import CalcError
 
 Token = tuple[str, float | None]  # ("NUM", 12.5) или ("+", None) и т.д.
 
@@ -31,6 +31,8 @@ def parse_unary(tokens: list[Token], i: int) -> tuple[float, int]:
     '''
 
     sign = 1.0
+    # Выражение вида +-+-+-... или +++---... - пока видим знак,
+    # домножаем на 1 или -1
     while tokens[i][0] in ('+', '-'):
         op = tokens[i][0]
         if op == '-':

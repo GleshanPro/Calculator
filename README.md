@@ -46,11 +46,17 @@
 6. Запуск тестов
    `pytest tests`
 
+
+
+## Зависимости
+Python 3.13.2
+
 ## Архитектура
 
-Точка входа - main.py
+Точка входа - [main.py](./src/main.py)
 В функции main осуществляется ввод выражения и вывод результата или ошибки
-Из него вызывается функция calculate из calculate.py, она получает результаты функций tokenize и parse из tokenizer.py и parser.py
+Из него вызывается функция calculate из [calculate.py](./src/calculate.py), она получает результаты функций tokenize и parse из [tokenizer.py](./src/tokenizer.py) и [parser.py](./src/parser.py)parser
 Функция tokenize создаёт из выражения массив токенов вида (str, float | None).
 Функция parse методом рекурсивного спуска, описанного в задании M1 вычисляет результат выражения.
 Результат возвращается в функцию calculate и из отображения, если оно целое, числа убирается плавающая точка.
+Класс CalcError

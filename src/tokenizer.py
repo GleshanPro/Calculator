@@ -1,5 +1,5 @@
 import re
-from calc_error import CalcError
+from src.calc_error import CalcError
 
 
 TOKEN_RE = re.compile(r"\s*(\d+(?:\.\d+)?|\*\*|//|[%()+\-*/])")
@@ -45,7 +45,7 @@ def checkSignRow(out, src, pos):
     Проверяет, сколько знаков подряд использовано, и в случае нарушения выводит ошибку
     '''
     tokens1 = [('*', None), ('**', None), ('/', None), ('//', None), ('%', None)] # Могут использоваться лишь 1 раз подряд
-    
+
     if len(out) > 1 and out[-1] in tokens1:
         if out[-1] == out[-2]:
             raise CalcError(f"Недопустимо использовать знаки '*', '**', '/', '//', '%' подряд: '{src[pos:]}'")
