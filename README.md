@@ -54,12 +54,19 @@ Python 3.13.2
 ## Архитектура
 
 Точка входа - [main.py](./src/main.py)
+
 В функции main осуществляется ввод выражения и вывод результата или ошибки
+
 Из него вызывается функция calculate из [calculate.py](./src/calculate.py), она получает результаты функций tokenize и parse из [tokenizer.py](./src/tokenizer.py) и [parser.py](./src/parser.py)
+
 Функция tokenize создаёт из выражения массив токенов вида (str, float | None).
+
 Функция parse методом рекурсивного спуска, описанного в задании M1 вычисляет результат выражения.
+
 Результат возвращается в функцию calculate и из отображения, если оно целое, числа убирается плавающая точка.
+
 Класс CalcError создан, чтобы вызывать raise CalcError и обрабатывать ошибки.
+
 Тесты находятся в [test_calculator.py](./tests/test_calculator.py)
 
 
