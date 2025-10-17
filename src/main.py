@@ -16,17 +16,12 @@ def main() -> None:
         try:
             result = calculate(expression)
             print(result)
-        except IndexError:
-            print("Ошибка: Вы не закрыли скобочное выражение")
         except OverflowError:
             print("Ошибка: Результат не поместился в памяти")
         except CalcError as e:
             print(f"Ошибка: {e}")
         except Exception as e:
             print(f"Ошибка: {e}")
-
-
-            # !! (-1**1)/2 не должно выдавать ошибку
 
 
 if __name__ == "__main__":

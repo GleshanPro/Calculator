@@ -20,6 +20,8 @@ def tokenize(src: str) -> list:
     pos = 0
     out: list[Token] = []
 
+    nesting_level = 0   # уровень вложенности - для проверки на скобки
+    
     while pos < len(src):
         m = TOKEN_RE.match(src, pos)
         if src[pos] == ' ':
@@ -37,11 +39,32 @@ def tokenize(src: str) -> list:
             out.append(("NUM", float(t)))
         else:
             out.append((t, None))
+            # подсчёт вложенности и проверка открытости скобочного выражения
+            if t[0] == '(':
+                nesting_level += 1
+            elif t[0] == ')':
+                nesting_level -= 1
+                if nesting_level < 0:
+                    raise CalcError("Вы не открыли скобочное выражение")
+                    
             checkSignRow(out, src, pos)
+    
+    # проверка закрытости скобочного выражения
+    if nesting_level > 0:
+        raise CalcError("Вы не закрыли скобочное выражение")    
 
     out.append(("EOF", None))
     return out
 
+
+# def checkBrackets(symbol):
+#     '''
+#     Отслеживает количество скобок и проверяет валидность скобочного выражения
+#     '''
+    
+#     match(symbol):
+#         case '(':
+            
 
 def checkSignRow(out, src, pos):
     '''

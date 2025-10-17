@@ -9,12 +9,8 @@ def parse_primary(tokens: list[Token], i: int) -> tuple[float, int]:
     '''
 
     if tokens[i][0] == "NUM":
-        value = tokens[i][1]
-        if value is not None:
-            value = float(value)
-            return value, i+1
-        else:
-            return 0, 0
+        value = float(tokens[i][1])
+        return value, i+1
     elif tokens[i][0] in ('(', ')'):
         v, i = parse_expr(tokens, i+1)
         return v, i+1

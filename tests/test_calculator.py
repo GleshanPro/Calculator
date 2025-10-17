@@ -67,15 +67,27 @@ class TestCalculator:
         with pytest.raises(CalcError, match="Некорректный ввод около:"):
             calculate(expression)
 
+    # ----
+    @pytest.mark.parametrize("expression", [
+        ')(2+3)',
+        '((2+)3))'
+    ])
+    def test_open_parenthesis_errors(self, expression):
+        """Тест не открытых скобочных выражений"""
+        with pytest.raises(CalcError, match="Вы не открыли скобочное выражение"):
+            calculate(expression)
+            
     @pytest.mark.parametrize("expression", [
         '((2+3)',
         '(2*(3+4)',
-        ')(2+3)',
+        '((1+1'
     ])
-    def test_parenthesis_errors(self, expression):
-        """Тест ошибок скобок"""
-        with pytest.raises(IndexError):
+    def test_close_parenthesis_errors(self, expression):
+        """Тест не закрытых скобочных выражений"""
+        with pytest.raises(CalcError, match="Вы не закрыли скобочное выражение"):
             calculate(expression)
+            
+    # ----
 
     @pytest.mark.parametrize("expression", [
         '2**3**',
